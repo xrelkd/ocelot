@@ -135,9 +135,7 @@ impl Executor {
                 }
                 Event::GetAllStatuses { resp } => {
                     let statuses = futures::future::join_all(supervisors.iter().map(
-                        |(name, supervisor)| async move {
-                            (name.clone(), supervisor.get_status().await)
-                        },
+                        async |(name, supervisor)| (name.clone(), supervisor.get_status().await),
                     ))
                     .await
                     .into_iter()
