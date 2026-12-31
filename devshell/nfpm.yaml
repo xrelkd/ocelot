@@ -31,6 +31,9 @@ overrides:
   rpm:
     depends:
       - bash-completion
+  archlinux:
+    depends:
+      - bash-completion
   apk:
     depends:
       - bash-completion

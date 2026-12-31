@@ -7,8 +7,8 @@ target "ocelot" {
   platforms  = ["linux/amd64"]
   target     = "ocelot"
   contexts = {
-    rust   = "docker-image://docker.io/library/rust:1.94.0-alpine3.23"
-    alpine = "docker-image://docker.io/library/alpine:3.23"
+    rust   = "docker-image://docker.io/library/rust:1.100.0-alpine3.24"
+    alpine = "docker-image://docker.io/library/alpine:3.24"
   }
   args = {
     RUSTC_WRAPPER         = "/usr/bin/sccache"
