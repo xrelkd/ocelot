@@ -161,6 +161,12 @@
               packager = "rpm";
               arch = "x86_64";
             };
+            archlinux-x86_64 = pkgs.callPackage ./devshell/package-nfpm.nix {
+              inherit name version;
+              ocelot-static = if isCrossFromAarch64 then static-x86_64 else ocelot-static;
+              packager = "archlinux";
+              arch = "x86_64";
+            };
             apk-x86_64 = pkgs.callPackage ./devshell/package-nfpm.nix {
               inherit name version;
               ocelot-static = if isCrossFromAarch64 then static-x86_64 else ocelot-static;
