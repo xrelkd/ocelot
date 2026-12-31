@@ -5,7 +5,7 @@ repository = "https://github.com/xrelkd/ocelot"
 readme = "README.md"
 license = "GPL-3.0-only"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 categories = ["command-line-utilities", "development-tools"]
 keywords = [
   "supervisor",
@@ -88,29 +88,48 @@ ocelot-supervise     = { path = "./crates/supervise" }
 ocelot-test-utils    = { path = "./crates/test-utils" }
 ocelot-zombie        = { path = "./crates/zombie" }
 
+[workspace.lints.cargo]
+# Allowed because this workspace intentionally uses kebab-case package names.
+non_snake_case_packages = "allow"
+# Allowed because this workspace intentionally uses kebab-case feature names.
+non_snake_case_features = "allow"
+# Warn because lint-name drift across Cargo versions should not hard-break builds.
+unknown_lints = "warn"
+
+blanket_hint_mostly_unused          = "deny"
+manual_readme                       = "deny"
+missing_lints_inheritance           = "deny"
+non_kebab_case_bins                 = "deny"
+non_kebab_case_features             = "deny"
+non_kebab_case_packages             = "deny"
+redundant_homepage                  = "deny"
+text_direction_codepoint_in_comment = "deny"
+text_direction_codepoint_in_literal = "deny"
+unused_dependencies                 = "deny"
+unused_workspace_dependencies       = "deny"
+unused_workspace_package_fields     = "deny"
+
 [workspace.lints.rust]
-# Allowed because async trait methods are used intentionally across the workspace public API.
+# Allowed because this workspace uses async traits across public/internal APIs and does not require the extra trait-bounds boilerplate.
 async_fn_in_trait = "allow"
-# Allowed because this lint false-positives on pub items in library targets compiled in test/binary contexts in this workspace.
+# Allowed because this workspace's public library items are intentionally exposed across crate boundaries even when not referenced by every binary/test target.
 dead_code_pub_in_binary = "allow"
-# Allowed because Copy derives/impls are chosen intentionally, not mechanically for every type.
+# Allowed because not every public type should implement Copy; this lint is too opinionated for this workspace.
 missing_copy_implementations = "allow"
-# Allowed because Debug impls are added where useful, not mandated for every type.
+# Allowed because some types intentionally omit Debug or require custom implementations; enforcing this is too noisy.
 missing_debug_implementations = "allow"
-# Allowed because this project does not require rustdoc comments for every public item.
+# Allowed because this workspace does not require rustdoc for every public item; enabling it would create massive churn.
 missing_docs = "allow"
-# Allowed because extern declaration style is handled case-by-case; not enforced as a deny lint.
-missing_unsafe_on_extern = "allow"
-# Allowed because fixing pub reachability/nameability requires broader visibility/API refactors across internal modules.
+# Allowed because this workspace exposes some public trait-impl error types through private modules by design.
 unnameable_types = "allow"
-# Allowed because item visibility is managed intentionally across workspace crates and binaries.
+# Allowed because visibility is managed intentionally across workspace crate/module boundaries.
 unreachable_pub = "allow"
-# Allowed because this lint has false positives in some target/dependency setups; see rust-lang/rust#95513.
+# TODO: deny `unused_crate_dependencies` after https://github.com/rust-lang/rust/issues/95513 being solved
 unused_crate_dependencies = "allow"
 
-# Warn because toolchain/lint-name drift should not hard-break builds; never set to deny.
+# Warn because toolchain/lint-name drift across Rust versions should not hard-break builds.
 unknown_lints = "warn"
-# Warn to surface unstable feature usage without making builds fail on toolchain changes.
+# Warn to surface unstable feature usage without making optional/toolchain-dependent builds fail.
 unstable_features = "warn"
 
 aarch64_softfloat_neon                                  = "deny"
@@ -203,8 +222,7 @@ invalid_runtime_symbol_definitions                      = "deny"
 invalid_type_param_default                              = "deny"
 invalid_value                                           = "deny"
 irrefutable_let_patterns                                = "deny"
-keyword_idents_2018                                     = { level = "deny", priority = -1 }
-keyword_idents_2024                                     = { level = "deny", priority = -1 }
+keyword_idents                                          = { level = "deny", priority = -1 }
 large_assignments                                       = "deny"
 late_bound_lifetime_arguments                           = "deny"
 legacy_derive_helpers                                   = "deny"
@@ -224,6 +242,7 @@ mismatched_lifetime_syntaxes                            = "deny"
 misplaced_diagnostic_attributes                         = "deny"
 missing_abi                                             = "deny"
 missing_gpu_kernel_export_name                          = "deny"
+missing_unsafe_on_extern                                = "deny"
 mixed_script_confusables                                = "deny"
 mutable_transmutes                                      = "deny"
 named_arguments_used_positionally                       = "deny"
@@ -255,8 +274,7 @@ recursion_depth_exceeding_limit                         = "deny"
 redundant_imports                                       = "deny"
 redundant_lifetimes                                     = "deny"
 redundant_semicolons                                    = "deny"
-refining_impl_trait_internal                            = { level = "deny", priority = -1 }
-refining_impl_trait_reachable                           = { level = "deny", priority = -1 }
+refining_impl_trait                                     = { level = "deny", priority = -1 }
 renamed_and_removed_lints                               = "deny"
 repeated_reprs                                          = "deny"
 repr_c_enums_larger_than_int                            = "deny"
@@ -340,34 +358,10 @@ variant_size_differences                                = "deny"
 while_true                                              = "deny"
 x86_softfloat_sse                                       = "deny"
 
-[workspace.lints.cargo]
-# Allowed because this project uses kebab-case naming; snake_case naming lint conflicts with that convention.
-non_snake_case_features = "allow"
-
-# Allowed because this project uses kebab-case naming; snake_case naming lint conflicts with that convention.
-non_snake_case_packages = "allow"
-
-# Warn because toolchain/lint-name drift should not hard-break builds; never set to deny.
-unknown_lints = "warn"
-
-blanket_hint_mostly_unused          = "deny"
-manual_readme                       = "deny"
-missing_lints_inheritance           = "deny"
-non_kebab_case_bins                 = "deny"
-non_kebab_case_features             = "deny"
-non_kebab_case_packages             = "deny"
-redundant_homepage                  = "deny"
-text_direction_codepoint_in_comment = "deny"
-text_direction_codepoint_in_literal = "deny"
-unused_dependencies                 = "deny"
-unused_workspace_dependencies       = "deny"
-unused_workspace_package_fields     = "deny"
-
 [workspace.lints.clippy]
-# Allowed because repeated module/type names are common in this codebase and renaming would reduce clarity.
+# Allowed because public/internal naming intentionally mirrors domain/module names for clarity.
 module_name_repetitions = { level = "allow", priority = 1 }
-
-# Allowed because the transitive dependency graph can legitimately include multiple versions outside this crate's control.
+# Allowed because transitive dependency graphs can legitimately pull multiple versions.
 multiple_crate_versions = { level = "allow", priority = 1 }
 
 all      = "deny"
